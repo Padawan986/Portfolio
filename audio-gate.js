@@ -33,7 +33,6 @@
           <span class="audio-gate__check" aria-hidden="true">✓</span>
           I am not a robot
         </button>
-        <p class="audio-gate__hint">Audio will start after your confirmation.</p>
       </div>
     `;
 
@@ -66,7 +65,6 @@
         button.disabled = false;
         button.classList.remove('is-loading');
         button.innerHTML = '<span class="audio-gate__check" aria-hidden="true">✓</span> Try again';
-        gate.querySelector('.audio-gate__hint').textContent = 'Click again to enable the background audio.';
       }
     });
 
