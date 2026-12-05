@@ -4,6 +4,10 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}
    abwechselnde Feature-Zeilen, Vergleichstabelle, FAQ, Abschluss-CTA. */
 body.remix{--v:#8b5cf6;--v2:#c4b5fd;--pink:#f0abfc;--cell:#0c0a14;--cell-line:#221d33;background:#05030a}
 body.remix ::selection{background:#4c1d95;color:#fff}
+body.remix main.page-transition-out{opacity:0;transform:translateY(14px) scale(.995);transition:opacity .22s ease,transform .22s ease;pointer-events:none}
+body.remix main.page-transition-in{animation:page-transition-in .52s cubic-bezier(.22,1,.36,1) both}
+@keyframes page-transition-in{from{opacity:0;transform:translateY(24px) scale(.995)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){body.remix main.page-transition-out{opacity:1;transform:none;transition:none}body.remix main.page-transition-in{animation:none}}
 
 /* Hintergrund: Sternenfeld + violette Nebel (nur CSS) */
 .rx-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;

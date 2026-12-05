@@ -506,17 +506,20 @@
     if (pageNavigationPending) return;
     pageNavigationPending = true;
     link.setAttribute("aria-busy", "true");
+    const currentMain = document.querySelector("main");
+    if (currentMain && !reducedMotion.matches) currentMain.classList.add("page-transition-out");
 
     try {
       const response = await fetch(targetUrl.href, { headers: { "X-Requested-With": "Pawa-Lite-SPA" } });
       if (!response.ok) throw new Error(`Navigation failed: ${response.status}`);
       const page = new DOMParser().parseFromString(await response.text(), "text/html");
       const nextMain = page.querySelector("main");
-      const currentMain = document.querySelector("main");
       if (!nextMain || !currentMain) throw new Error("Page content missing");
+      if (!reducedMotion.matches) await new Promise((resolve) => window.setTimeout(resolve, 220));
 
       const previousAudioState = document.body.classList.contains("audio-enabled");
       currentMain.replaceWith(nextMain);
+      if (!reducedMotion.matches) nextMain.classList.add("page-transition-in");
       const nextFooter = page.querySelector("footer");
       const currentFooter = document.querySelector("footer");
       if (nextFooter && currentFooter) currentFooter.replaceWith(nextFooter);
