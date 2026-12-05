@@ -235,7 +235,7 @@
   }
 
   const revealElements = Array.from(document.querySelectorAll(
-    ".section-heading, .feature-card, .preview-tabs, .full-preview, .preview-caption, .step, .community-panel, .closing .shell, .footer-main"
+    ".section-heading, .feature-card, .preview-tabs, .full-preview, .preview-caption, .step, .community-panel, .closing .shell, .footer-main, .rx-pill, .rx-hero h1, .rx-hero .lead, .rx-cta, .rx-note, .rx-win, .rx-row, .rx-head, .rx-table, .rx-faq, .rx-final .shell"
   ));
   const siblingCounts = new Map();
   revealElements.forEach((element) => {
