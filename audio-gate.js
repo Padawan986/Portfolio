@@ -1,6 +1,5 @@
 (() => {
   const AUDIO_URL = 'https://raw.githubusercontent.com/Padawan986/Background-Host-/main/977owo%2C%20nowayback%20-%20specialsadism%20%28hardstyle%29%20%28SPOTISAVER%29.mp3';
-  const AUDIO_CONSENT_KEY = 'portfolio-audio-consent';
 
   function createAudioGate() {
     if (document.querySelector('[data-audio-gate]')) return;
@@ -37,14 +36,6 @@
       </div>
     `;
 
-    let hasAudioConsent = false;
-    try {
-      hasAudioConsent = window.localStorage.getItem(AUDIO_CONSENT_KEY) === 'granted';
-    } catch (error) {
-      // Private browsing or blocked storage: the normal click flow still works.
-    }
-    if (hasAudioConsent) gate.classList.add('is-hidden');
-
     const player = document.createElement('div');
     player.className = 'audio-player';
     player.innerHTML = `
@@ -67,11 +58,6 @@
 
       try {
         await audio.play();
-        try {
-          window.localStorage.setItem(AUDIO_CONSENT_KEY, 'granted');
-        } catch (error) {
-          // Storage is optional; audio is already enabled for this page.
-        }
         gate.classList.add('is-hidden');
         document.body.classList.add('audio-enabled');
         setTimeout(() => gate.remove(), 450);
@@ -81,16 +67,6 @@
         button.innerHTML = '<span class="audio-gate__check" aria-hidden="true">✓</span> Try again';
       }
     });
-
-    if (hasAudioConsent) {
-      document.body.classList.add('audio-enabled');
-      audio.play().then(() => {
-        setTimeout(() => gate.remove(), 450);
-      }).catch(() => {
-        // Keep the confirmation dismissed; browsers may still block autoplay after navigation.
-        document.body.classList.remove('audio-enabled');
-      });
-    }
 
     playerButton.addEventListener('click', async () => {
       if (audio.paused) {
