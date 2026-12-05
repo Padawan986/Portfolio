@@ -1,3 +1,4 @@
+html{scroll-behavior:smooth;scroll-padding-top:100px}
 /* Pawa-Lite Remix – gemeinsames Layout für Home, Executor, External.
    Struktur-Ideen: zentrierter Hero + großer Fenster-Screenshot, Kennzahlenleiste,
    abwechselnde Feature-Zeilen, Vergleichstabelle, FAQ, Abschluss-CTA. */
