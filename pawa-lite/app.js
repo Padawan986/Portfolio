@@ -282,6 +282,39 @@
     revealElements.forEach((element) => revealElement(element, true));
   });
 
+  let pageRevealObserver;
+  function refreshPageReveal() {
+    if (pageRevealObserver) pageRevealObserver.disconnect();
+    const elements = Array.from(document.querySelectorAll(
+      ".rx-pill, .rx-hero h1, .rx-hero .lead, .rx-cta, .rx-note, .rx-win, .rx-row, .rx-head, .rx-table, .rx-faq, .rx-final .shell"
+    ));
+    const siblingCounts = new Map();
+    elements.forEach((element) => {
+      element.setAttribute("data-reveal", "");
+      element.classList.remove("is-revealed");
+      const index = siblingCounts.get(element.parentElement) || 0;
+      element.style.setProperty("--reveal-delay", `${Math.min(index * 70, 210)}ms`);
+      siblingCounts.set(element.parentElement, index + 1);
+    });
+    if (!("IntersectionObserver" in window) || reducedMotion.matches) {
+      elements.forEach((element) => element.classList.add("is-revealed"));
+      return;
+    }
+    document.documentElement.classList.add("motion-enabled");
+    pageRevealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-revealed");
+          pageRevealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
+    elements.forEach((element) => {
+      if (element.getBoundingClientRect().top < window.innerHeight) element.classList.add("is-revealed");
+      else pageRevealObserver.observe(element);
+    });
+  }
+
   const views = {
     editor: {
       source: "/pawa-lite/assets/editor-hd.png",
@@ -458,6 +491,53 @@
     });
   });
   if (tabs.length) selectPreview(tabs.find((tab) => tab.getAttribute("aria-selected") === "true") || tabs[0]);
+
+  let pageNavigationPending = false;
+  const normalizePagePath = (pathname) => pathname.replace(/index\.html$/, "").replace(/\/+$/, "/");
+  document.addEventListener("click", async (event) => {
+    const link = event.target.closest('a[href^="/pawa-lite/"]');
+    if (!link || link.dataset.download !== undefined || !link.closest(".site-header, .site-footer")) return;
+
+    const targetUrl = new URL(link.href, window.location.href);
+    if (targetUrl.origin !== window.location.origin || targetUrl.pathname.includes("/assets/")) return;
+    if (normalizePagePath(targetUrl.pathname) === normalizePagePath(window.location.pathname)) return;
+
+    event.preventDefault();
+    if (pageNavigationPending) return;
+    pageNavigationPending = true;
+    link.setAttribute("aria-busy", "true");
+
+    try {
+      const response = await fetch(targetUrl.href, { headers: { "X-Requested-With": "Pawa-Lite-SPA" } });
+      if (!response.ok) throw new Error(`Navigation failed: ${response.status}`);
+      const page = new DOMParser().parseFromString(await response.text(), "text/html");
+      const nextMain = page.querySelector("main");
+      const currentMain = document.querySelector("main");
+      if (!nextMain || !currentMain) throw new Error("Page content missing");
+
+      const previousAudioState = document.body.classList.contains("audio-enabled");
+      currentMain.replaceWith(nextMain);
+      const nextFooter = page.querySelector("footer");
+      const currentFooter = document.querySelector("footer");
+      if (nextFooter && currentFooter) currentFooter.replaceWith(nextFooter);
+      document.title = page.title;
+      document.body.className = page.body.className;
+      if (previousAudioState) document.body.classList.add("audio-enabled");
+
+      const nextPath = normalizePagePath(targetUrl.pathname);
+      document.querySelectorAll(".site-nav a").forEach((navLink) => {
+        const navUrl = new URL(navLink.href, window.location.href);
+        navLink.toggleAttribute("aria-current", normalizePagePath(navUrl.pathname) === nextPath);
+      });
+      window.scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
+      refreshPageReveal();
+    } catch (error) {
+      window.location.assign(targetUrl.href);
+    } finally {
+      link.removeAttribute("aria-busy");
+      pageNavigationPending = false;
+    }
+  });
 
   const year = document.querySelector("#copyright-year");
   if (year) year.textContent = String(new Date().getFullYear());
