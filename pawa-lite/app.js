@@ -36,6 +36,24 @@
   const menuBackground = Array.from(document.querySelectorAll("main, .site-footer"), (element) => ({ element, inert: element.inert }));
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || link.dataset.download !== undefined || link.getAttribute("href") === "#") return;
+
+    const target = document.getElementById(link.getAttribute("href").slice(1));
+    if (!target) return;
+
+    event.preventDefault();
+    setMenu(false);
+    const headerOffset = (header?.offsetHeight || 0) + 24;
+    const targetTop = target.getBoundingClientRect().top + window.scrollY - headerOffset;
+    window.scrollTo({
+      top: Math.max(0, targetTop),
+      behavior: reducedMotion.matches ? "auto" : "smooth"
+    });
+    window.history.pushState(null, "", link.getAttribute("href"));
+  });
+
   function onMotionPreferenceChange(callback) {
     if (typeof reducedMotion.addEventListener === "function") reducedMotion.addEventListener("change", callback);
     else if (typeof reducedMotion.addListener === "function") reducedMotion.addListener(callback);
