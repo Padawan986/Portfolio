@@ -1,9 +1,9 @@
 window.PAWA_STATUS = {
-  updated: "2026-11-14T12:00:00Z",
+  updated: "2026-12-6T10:00:00Z",
   notice: "",
   services: [
-    { name: "Executor", status: "online", note: "Not stable yet " },
-    { name: "External", status: "online", note: "" },
+    { name: "Executor", status: "online", note: "" },
+    { name: "External", status: "down", note: "Roblox added new detections" },
     { name: "Downloads", status: "online", note: "" },
     { name: "Website", status: "online", note: "" }
   ],
