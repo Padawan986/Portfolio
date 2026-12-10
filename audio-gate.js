@@ -1,5 +1,5 @@
 (() => {
-  const AUDIO_URL = 'https://raw.githubusercontent.com/Padawan986/Background-Host-/main/977owo%2C%20nowayback%20-%20specialsadism%20%28hardstyle%29%20%28SPOTISAVER%29.mp3';
+  const AUDIO_URL = 'https://cdn.jsdelivr.net/gh/Padawan986/Background-Host-@main/977owo,%20nowayback%20-%20specialsadism%20(hardstyle)%20(SPOTISAVER).mp3';
 
   function createAudioGate() {
     if (document.querySelector('[data-audio-gate]')) return;
