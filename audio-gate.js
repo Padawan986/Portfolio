@@ -9,7 +9,7 @@
     audio.src = AUDIO_URL;
     audio.loop = true;
     audio.preload = 'auto';
-    audio.volume = 0.35;
+    audio.volume = 0.1;
     audio.setAttribute('aria-label', 'Background music');
 
     const gate = document.createElement('div');
@@ -43,6 +43,11 @@
         <span class="audio-player__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="audio-player__label">Music on</span>
       </button>
+      <label class="audio-player__volume" aria-label="Music volume">
+        <span class="audio-player__volume-icon" aria-hidden="true">♪</span>
+        <input class="audio-player__slider" type="range" min="0" max="100" value="10" step="1" aria-label="Music volume, 10 percent">
+        <span class="audio-player__volume-value">10%</span>
+      </label>
     `;
 
     document.body.append(audio, gate, player);
@@ -50,6 +55,16 @@
     const button = gate.querySelector('.audio-gate__button');
     const playerButton = player.querySelector('.audio-player__button');
     const label = player.querySelector('.audio-player__label');
+    const volumeSlider = player.querySelector('.audio-player__slider');
+    const volumeValue = player.querySelector('.audio-player__volume-value');
+
+    volumeSlider.addEventListener('input', () => {
+      const value = Number(volumeSlider.value);
+      audio.volume = value / 100;
+      volumeValue.textContent = `${value}%`;
+      volumeSlider.setAttribute('aria-label', `Music volume, ${value} percent`);
+      volumeSlider.style.setProperty('--volume-progress', `${value}%`);
+    });
 
     button.addEventListener('click', async () => {
       button.disabled = true;

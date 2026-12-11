@@ -188,6 +188,51 @@ body.audio-enabled .audio-player { opacity: 1; transform: translateY(0); pointer
   -webkit-backdrop-filter: blur(12px);
 }
 .audio-player__button:hover { background: rgba(35, 35, 42, .92); }
+.audio-player__volume {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 142px;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 99px;
+  background: rgba(17, 17, 20, .84);
+  color: #a78bfa;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.audio-player__volume-icon { font-size: .9rem; line-height: 1; opacity: .9; }
+.audio-player__slider {
+  --volume-progress: 10%;
+  width: 82px;
+  height: 3px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #a78bfa var(--volume-progress), rgba(255, 255, 255, .16) var(--volume-progress));
+  cursor: pointer;
+}
+.audio-player__slider::-webkit-slider-thumb {
+  width: 11px;
+  height: 11px;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 2px solid #c4b5fd;
+  border-radius: 50%;
+  background: #17171c;
+  box-shadow: 0 0 10px rgba(167, 139, 250, .45);
+}
+.audio-player__slider::-moz-range-thumb {
+  width: 8px;
+  height: 8px;
+  border: 2px solid #c4b5fd;
+  border-radius: 50%;
+  background: #17171c;
+  box-shadow: 0 0 10px rgba(167, 139, 250, .45);
+}
+.audio-player__slider:focus-visible { outline: 2px solid #a78bfa; outline-offset: 4px; }
+.audio-player__volume-value { min-width: 28px; color: #a1a1aa; font-size: .68rem; font-variant-numeric: tabular-nums; }
 .audio-player__bars { display: flex; align-items: center; gap: 2px; height: 14px; }
 .audio-player__bars i { display: block; width: 2px; height: 7px; border-radius: 2px; background: #a78bfa; animation: audio-bar .9s ease-in-out infinite alternate; }
 .audio-player__bars i:nth-child(2) { height: 12px; animation-delay: -.3s; }
@@ -198,5 +243,6 @@ body.audio-enabled .audio-player { opacity: 1; transform: translateY(0); pointer
 
 @media (max-width: 520px) {
   .audio-gate__card { padding: 34px 22px 28px; }
-  .audio-player { right: 12px; bottom: 12px; }
+  .audio-player { right: 12px; bottom: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .audio-player__volume { min-width: 158px; }
 }
