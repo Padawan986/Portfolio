@@ -3,8 +3,8 @@ window.PAWA_STATUS = {
   latestSupportedRobloxVersion: "version-70bb79661b974de9",
   notice: "",
   services: [
-    { name: "Executor", status: "up", note: "Roblox updated + added new detections" },
-    { name: "External", status: "up", note: "Roblox updated + added new detections" },
+    { name: "Executor", status: "online", note: "Roblox updated + added new detections" },
+    { name: "External", status: "online", note: "Roblox updated + added new detections" },
     { name: "Downloads", status: "online", note: "" },
     { name: "Website", status: "online", note: "" }
   ],
