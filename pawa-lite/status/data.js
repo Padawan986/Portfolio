@@ -1,6 +1,6 @@
 window.PAWA_STATUS = {
   updated: "2026-12-6T10:00:00Z",
-  latestSupportedRobloxVersion: "version-a6be0dc9d0dd480e",
+  latestSupportedRobloxVersion: "version-70bb79661b974de9",
   notice: "",
   services: [
     { name: "Executor", status: "up", note: "Roblox updated + added new detections" },
