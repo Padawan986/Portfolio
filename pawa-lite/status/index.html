@@ -33,6 +33,9 @@
     .st-inc p{color:#a79fbd;font-size:14px;line-height:1.65}
     .st-empty{color:#8d84a8;font-size:14px}
     .st-meta{margin-top:36px;color:#6f6785;font-size:12px}
+    .st-version{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;border:1px solid var(--cell-line);border-radius:12px;background:var(--cell);margin-top:18px;color:#a79fbd;font-size:14px}
+    .st-version code{color:#c4b5fd;font:500 13px var(--mono);word-break:break-all}
+    @media(max-width:600px){.st-version{align-items:flex-start;flex-direction:column;gap:6px}}
   </style>
   <link rel="stylesheet" href="/audio-gate.css">
 </head>
@@ -63,6 +66,7 @@
     <h1>System status</h1>
     <div id="notice"></div>
     <div class="st-overall" id="overall"><span class="st-dot mute"></span><h2>Loading status…</h2></div>
+    <div class="st-version"><span>Latest supported Roblox version</span><code id="latest-supported-version">Unknown</code></div>
     <div class="st-list" id="services"></div>
     <h2 class="st-h">Incidents</h2>
     <div id="incidents"></div>
@@ -107,6 +111,8 @@
     const notice = document.getElementById("notice");
     notice.replaceChildren();
     if (s.notice) notice.append(el("div", "st-notice", s.notice));
+
+    document.getElementById("latest-supported-version").textContent = s.latestSupportedRobloxVersion || "Unknown";
 
     const list = document.getElementById("services");
     list.replaceChildren();
