@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09090b">
+  <meta name="description" content="Bild hochladen und als Map Art für den Minecraft-Server erhalten">
+  <title>Map Art Upload · Padawan985</title>
+  <link rel="icon" type="image/png" href="/pawa-lite/assets/logo.png">
+  <link rel="stylesheet" href="/mapart/style.css">
+</head>
+<body>
+  <main class="card">
+    <div class="badge">Minecraft · Map Art</div>
+    <h1>Map Art Upload</h1>
+    <p class="subtitle">Bild hochladen, Befehl kopieren und im Spiel ausführen.</p>
+
+    <div id="drop" class="drop" role="button" tabindex="0" aria-label="Bild auswählen oder hierher ziehen">
+      <div class="drop-icon">🖼️</div>
+      <div class="drop-text">Klicken oder Bild hierher ziehen</div>
+      <div class="drop-hint">PNG, JPG, GIF oder BMP · max. 4 MB · max. 2048 × 2048 px</div>
+      <input type="file" id="fileInput" accept="image/png,image/jpeg,image/gif,image/bmp" hidden>
+    </div>
+
+    <div id="previewBox" class="preview" hidden>
+      <img id="previewImg" alt="Vorschau">
+      <div class="preview-meta">
+        <span id="previewName"></span>
+        <span id="previewSize"></span>
+      </div>
+    </div>
+
+    <div id="message" class="message" hidden></div>
+
+    <button id="uploadBtn" class="btn" disabled>Bild hochladen</button>
+
+    <section id="result" class="result" hidden>
+      <div class="result-title">Fertig! Befehl im Spiel eingeben:</div>
+      <div class="command-row">
+        <code id="commandText"></code>
+        <button id="copyBtn" class="copy-btn" type="button">Kopieren</button>
+      </div>
+      <div id="resultInfo" class="result-info"></div>
+      <button id="resetBtn" class="link-btn" type="button">Weiteres Bild hochladen</button>
+    </section>
+
+    <footer class="footer">&copy; <span id="year"></span> Padawan985</footer>
+  </main>
+
+  <script src="/mapart/app.js"></script>
+</body>
+</html>
