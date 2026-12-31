@@ -2,6 +2,8 @@
   const MAX_BYTES = 4 * 1024 * 1024;
   const MAX_DIMENSION = 2048;
   const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/bmp'];
+  const UPLOAD_URL = 'https://litterbox.catbox.moe/resources/internals/api.php';
+  const EXPIRY = '12h';
 
   const drop = document.getElementById('drop');
   const fileInput = document.getElementById('fileInput');
@@ -118,24 +120,26 @@
     uploadBtn.innerHTML = '<span class="loader"></span>Wird hochgeladen ...';
 
     try {
-      const response = await fetch('/api/mapart-upload', {
-        method: 'POST',
-        headers: {
-          'Content-Type': selectedFile.type,
-          'X-File-Name': encodeURIComponent(selectedFile.name),
-        },
-        body: selectedFile,
-      });
-      const data = await response.json().catch(() => ({}));
+      const form = new FormData();
+      form.append('reqtype', 'fileupload');
+      form.append('time', EXPIRY);
+      form.append('fileToUpload', selectedFile, 'mapart.png');
+
+      const response = await fetch(UPLOAD_URL, { method: 'POST', body: form });
       if (!response.ok) {
-        throw new Error(data.error || 'Upload fehlgeschlagen.');
+        throw new Error('Upload fehlgeschlagen (HTTP ' + response.status + ').');
       }
-      commandText.textContent = data.command;
-      resultInfo.textContent = 'Direktlink: ' + data.url + ' · ' + (data.expires || 'temporär');
+      const url = (await response.text()).trim();
+      if (!/^https:\/\/\S+$/.test(url)) {
+        throw new Error('Ungültige Antwort des Upload-Dienstes. Bitte erneut versuchen.');
+      }
+
+      commandText.textContent = '/getmap url ' + url;
+      resultInfo.textContent = 'Direktlink: ' + url + ' · gültig für 12 Stunden';
       result.hidden = false;
       copyBtn.textContent = 'Kopieren';
     } catch (err) {
-      showError(err.message || 'Upload fehlgeschlagen.');
+      showError(err.message || 'Upload fehlgeschlagen. Bitte erneut versuchen.');
     } finally {
       uploadBtn.disabled = false;
       uploadBtn.textContent = 'Bild hochladen';
