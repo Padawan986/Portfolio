@@ -1,12 +1,11 @@
-// api/mapart-upload.js - Map Art Upload für Vercel (kostenlose File-API, kein Account nötig)
-// Nimmt ein Bild als rohen Binary-Body entgegen, prüft es und gibt die
-// direkte Bild-URL plus den fertigen /getmap-Befehl zurück.
+// api/mapart-upload.js - Map Art Upload für Vercel
+// Nimmt ein Bild als rohen Binary-Body entgegen, prüft es, lädt es an eine
+// kostenlose File-API hoch und gibt eine verifizierte Direktbild-URL plus
+// den fertigen /getmap-Befehl zurück.
 
 const MAX_BYTES = 4 * 1024 * 1024; // Vercel Hobby: max. 4,5 MB Request-Body
 const MAX_DIMENSION = 2048;
-const LITTERBOX_URL = 'https://litterbox.catbox.moe/resources/internals/api.php';
-const LITTERBOX_TIME = '12h';
-const TMPFILES_URL = 'https://tmpfiles.org/api/v1/upload';
+const UPLOAD_TIMEOUT_MS = 12000;
 
 const MAGIC = {
   png: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
@@ -28,39 +27,29 @@ function cors(res) {
 
 function detectType(bytes) {
   for (const [type, sig] of Object.entries(MAGIC)) {
-    if (bytes.length < sig.length) continue;
-    if (sig.every((b, i) => bytes[i] === b)) return type;
+    if (bytes.length >= sig.length && sig.every((b, i) => bytes[i] === b)) return type;
   }
   return null;
-}
-
-function extensionFor(type) {
-  return type === 'jpg' ? 'jpg' : type;
 }
 
 function mimeFor(type) {
   return { png: 'image/png', jpg: 'image/jpeg', gif: 'image/gif', bmp: 'image/bmp' }[type];
 }
 
+function extensionFor(type) {
+  return type === 'jpg' ? 'jpg' : type;
+}
+
 function readDimensions(bytes, type) {
   try {
     if (type === 'png' && bytes.length >= 24) {
-      return {
-        w: bytes.readUInt32BE(16),
-        h: bytes.readUInt32BE(20),
-      };
+      return { w: bytes.readUInt32BE(16), h: bytes.readUInt32BE(20) };
     }
     if (type === 'gif' && bytes.length >= 10) {
-      return {
-        w: bytes.readUInt16LE(6),
-        h: bytes.readUInt16LE(8),
-      };
+      return { w: bytes.readUInt16LE(6), h: bytes.readUInt16LE(8) };
     }
     if (type === 'bmp' && bytes.length >= 26) {
-      return {
-        w: Math.abs(bytes.readInt32LE(18)),
-        h: Math.abs(bytes.readInt32LE(22)),
-      };
+      return { w: Math.abs(bytes.readInt32LE(18)), h: Math.abs(bytes.readInt32LE(22)) };
     }
     if (type === 'jpg') {
       let i = 2;
@@ -76,10 +65,7 @@ function readDimensions(bytes, type) {
         const isSof = marker >= 0xc0 && marker <= 0xcf
           && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
         if (isSof && i + 9 <= bytes.length) {
-          return {
-            h: bytes.readUInt16BE(i + 5),
-            w: bytes.readUInt16BE(i + 7),
-          };
+          return { h: bytes.readUInt16BE(i + 5), w: bytes.readUInt16BE(i + 7) };
         }
         i += 2 + length;
       }
@@ -108,31 +94,96 @@ async function readBody(req) {
   return Buffer.concat(chunks);
 }
 
-async function uploadToLitterbox(bytes, mime) {
-  const form = new FormData();
-  form.append('reqtype', 'fileupload');
-  form.append('time', LITTERBOX_TIME);
-  form.append('fileToUpload', new Blob([bytes], { type: mime }), 'mapart.png');
-
-  const res = await fetch(LITTERBOX_URL, { method: 'POST', body: form });
-  if (!res.ok) throw new Error(`Upload fehlgeschlagen (HTTP ${res.status})`);
-  const text = (await res.text()).trim();
-  if (!/^https:\/\/\S+$/.test(text)) throw new Error('Ungültige Antwort der File-API');
-  return text;
+function fileBlob(bytes, mime, filename) {
+  return new Blob([bytes], { type: mime });
 }
 
-async function uploadToTmpfiles(bytes, mime) {
-  const form = new FormData();
-  form.append('file', new Blob([bytes], { type: mime }), 'mapart.png');
+const PROVIDERS = [
+  {
+    name: '12 Stunden',
+    async upload(bytes, mime) {
+      const form = new FormData();
+      form.append('reqtype', 'fileupload');
+      form.append('time', '12h');
+      form.append('fileToUpload', fileBlob(bytes, mime), 'mapart.png');
+      const res = await fetch('https://litterbox.catbox.moe/resources/internals/api.php', {
+        method: 'POST', body: form, signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.text()).trim();
+    },
+  },
+  {
+    name: '3 Stunden',
+    async upload(bytes, mime, ext) {
+      const form = new FormData();
+      form.append('files[]', fileBlob(bytes, mime), `mapart.${ext}`);
+      const res = await fetch('https://uguu.se/upload?output=text', {
+        method: 'POST', body: form, signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.text()).trim();
+    },
+  },
+  {
+    name: 'temporär',
+    async upload(bytes, mime, ext) {
+      const form = new FormData();
+      form.append('file', fileBlob(bytes, mime), `mapart.${ext}`);
+      const res = await fetch('https://temp.sh/upload', {
+        method: 'POST', body: form, signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.text()).trim();
+    },
+  },
+  {
+    name: 'dauerhaft',
+    async upload(bytes, mime) {
+      const form = new FormData();
+      form.append('reqtype', 'fileupload');
+      form.append('fileToUpload', fileBlob(bytes, mime), 'mapart.png');
+      const res = await fetch('https://catbox.moe/user/api.php', {
+        method: 'POST', body: form, signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.text()).trim();
+    },
+  },
+  {
+    name: '30+ Tage',
+    async upload(bytes, mime, ext) {
+      const form = new FormData();
+      form.append('file', fileBlob(bytes, mime), `mapart.${ext}`);
+      const res = await fetch('https://0x0.st', {
+        method: 'POST', body: form,
+        headers: { 'User-Agent': 'MapArt-Upload/1.0 (Padawan985 Portfolio)' },
+        signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.text()).trim();
+    },
+  },
+];
 
-  const res = await fetch(TMPFILES_URL, { method: 'POST', body: form });
-  if (!res.ok) throw new Error(`Upload fehlgeschlagen (HTTP ${res.status})`);
-  const json = await res.json();
-  const pageUrl = json?.data?.url;
-  if (typeof pageUrl !== 'string' || !pageUrl.startsWith('https://')) {
-    throw new Error('Ungültige Antwort der File-API');
+/** Prüft, ob die zurückgegebene URL wirklich auf das Bild zeigt (kein HTML!). */
+async function verifyDirectImage(url, expectedType) {
+  if (!/^https:\/\/\S+$/.test(url)) return false;
+  try {
+    const res = await fetch(url, {
+      headers: { Range: 'bytes=0-15' },
+      signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
+    });
+    if (!res.ok) return false;
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    if (contentType.includes('text/html')) return false;
+    const buf = Buffer.from(await res.arrayBuffer());
+    const sig = MAGIC[expectedType];
+    if (buf.length >= sig.length && sig.every((b, i) => buf[i] === b)) return true;
+    return contentType.startsWith('image/');
+  } catch {
+    return false;
   }
-  return pageUrl.replace('https://tmpfiles.org/', 'https://tmpfiles.org/dl/');
 }
 
 export default async function handler(req, res) {
@@ -162,27 +213,28 @@ export default async function handler(req, res) {
     }
 
     const mime = mimeFor(type);
-    let url;
-    let host;
-    try {
-      url = await uploadToLitterbox(bytes, mime);
-      host = 'temporärer Direktlink (12 Stunden)';
-    } catch (firstError) {
+    const ext = extensionFor(type);
+    const failures = [];
+
+    for (const provider of PROVIDERS) {
       try {
-        url = await uploadToTmpfiles(bytes, mime);
-        host = 'temporärer Direktlink (1 Stunde)';
-      } catch (secondError) {
-        console.error('Map Art Upload: beide File-APIs fehlgeschlagen', firstError, secondError);
-        return res.status(502).json({ error: 'Upload-Dienst gerade nicht erreichbar. Bitte später erneut versuchen.' });
+        const url = await provider.upload(bytes, mime, ext);
+        if (await verifyDirectImage(url, type)) {
+          return res.status(200).json({
+            url,
+            command: `/getmap url ${url}`,
+            expires: provider.name,
+            fileName: `mapart.${ext}`,
+          });
+        }
+        failures.push(`${provider.name}: keine gültige Bild-URL`);
+      } catch (error) {
+        failures.push(`${provider.name}: ${error.message}`);
       }
     }
 
-    return res.status(200).json({
-      url,
-      command: `/getmap url ${url}`,
-      expires: host,
-      fileName: `mapart.${extensionFor(type)}`,
-    });
+    console.error('Map Art Upload: alle File-APIs fehlgeschlagen', failures);
+    return res.status(502).json({ error: 'Upload-Dienst gerade nicht erreichbar. Bitte später erneut versuchen.' });
   } catch (error) {
     return res.status(error.status || 500).json({ error: error.message || 'Upload fehlgeschlagen.' });
   }
