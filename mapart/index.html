@@ -4,49 +4,88 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#09090b">
-  <meta name="description" content="Bild hochladen und als Map Art für den Minecraft-Server erhalten">
-  <title>Map Art Upload · Padawan985</title>
+  <meta name="description" content="Bild hochladen und als Map Art für den Minecraft-Server verwenden.">
+  <title>Map Art · Padawan985</title>
   <link rel="icon" type="image/png" href="/pawa-lite/assets/logo.png">
   <link rel="stylesheet" href="/mapart/style.css">
+  <link rel="stylesheet" href="/audio-gate.css">
 </head>
 <body>
-  <main class="card">
-    <div class="badge">Minecraft · Map Art</div>
-    <h1>Map Art Upload</h1>
-    <p class="subtitle">Bild hochladen, Befehl kopieren und im Spiel ausführen.</p>
+  <div class="mapart-orb mapart-orb--top" aria-hidden="true"></div>
+  <div class="mapart-orb mapart-orb--bottom" aria-hidden="true"></div>
 
-    <div id="drop" class="drop" role="button" tabindex="0" aria-label="Bild auswählen oder hierher ziehen">
-      <div class="drop-icon">🖼️</div>
-      <div class="drop-text">Klicken oder Bild hierher ziehen</div>
-      <div class="drop-hint">PNG, JPG, GIF oder BMP · max. 4 MB · max. 2048 × 2048 px</div>
-      <input type="file" id="fileInput" accept="image/png,image/jpeg,image/gif,image/bmp" hidden>
-    </div>
+  <header class="mapart-header">
+    <a class="mapart-brand" href="/" aria-label="Zur Padawan985-Startseite">
+      <img src="/pawa-lite/assets/logo.png" alt="" width="34" height="34">
+      <span>Padawan985</span>
+    </a>
+    <nav class="mapart-nav" aria-label="Seitennavigation">
+      <a href="/">Portfolio</a>
+      <a class="is-current" href="/mapart/">Map Art</a>
+    </nav>
+  </header>
 
-    <div id="previewBox" class="preview" hidden>
-      <img id="previewImg" alt="Vorschau">
-      <div class="preview-meta">
-        <span id="previewName"></span>
-        <span id="previewSize"></span>
-      </div>
-    </div>
-
-    <div id="message" class="message" hidden></div>
-
-    <button id="uploadBtn" class="btn" disabled>Bild hochladen</button>
-
-    <section id="result" class="result" hidden>
-      <div class="result-title">Fertig! Befehl im Spiel eingeben:</div>
-      <div class="command-row">
-        <code id="commandText"></code>
-        <button id="copyBtn" class="copy-btn" type="button">Kopieren</button>
-      </div>
-      <div id="resultInfo" class="result-info"></div>
-      <button id="resetBtn" class="link-btn" type="button">Weiteres Bild hochladen</button>
+  <main class="mapart-main">
+    <section class="mapart-hero" aria-labelledby="page-title">
+      <span class="mapart-eyebrow"><i></i>MINECRAFT · MAP ART</span>
+      <h1 id="page-title">Turn your image<br><em>into a map.</em></h1>
+      <p class="mapart-subtitle">Bild hochladen, Befehl kopieren und direkt im Spiel ausführen.</p>
     </section>
 
-    <footer class="footer">&copy; <span id="year"></span> Padawan985</footer>
+    <section class="mapart-workspace" aria-label="Map Art Upload">
+      <div class="workspace-heading">
+        <div>
+          <span class="section-label">01 / UPLOAD</span>
+          <h2>Choose your artwork.</h2>
+        </div>
+        <span class="workspace-limit">MAX 4 MB · 2048 × 2048</span>
+      </div>
+
+      <div id="drop" class="drop" role="button" tabindex="0" aria-label="Bild auswählen oder hierher ziehen">
+        <div class="drop-scanline" aria-hidden="true"></div>
+        <div class="drop-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 16.5V19a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2.5M12 3v11m-4-4 4 4 4-4"/><path d="M4 5h16"/></svg>
+        </div>
+        <div class="drop-text">Klicken oder Bild hierher ziehen</div>
+        <div class="drop-hint">PNG, JPG, GIF oder BMP · bis zu 2048 × 2048 Pixel</div>
+        <span class="drop-action">Datei auswählen <b>→</b></span>
+        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/gif,image/bmp" hidden>
+      </div>
+
+      <div id="previewBox" class="preview" hidden>
+        <div class="preview-image-wrap"><img id="previewImg" alt="Vorschau"></div>
+        <div class="preview-meta">
+          <span class="preview-file"><i></i><span id="previewName"></span></span>
+          <span id="previewSize"></span>
+        </div>
+      </div>
+
+      <div id="message" class="message" hidden></div>
+      <button id="uploadBtn" class="btn" disabled><span>Bild hochladen</span><b>↗</b></button>
+
+      <section id="result" class="result" hidden>
+        <div class="result-heading"><span class="section-label">02 / IN-GAME COMMAND</span><span class="result-state"><i></i>READY</span></div>
+        <h2>Dein Map-Art-Befehl ist bereit.</h2>
+        <p class="result-copy">Kopiere den Befehl und führe ihn im Spiel aus.</p>
+        <div class="command-row">
+          <code id="commandText"></code>
+          <button id="copyBtn" class="copy-btn" type="button">Kopieren <b>⧉</b></button>
+        </div>
+        <div id="resultInfo" class="result-info"></div>
+        <button id="resetBtn" class="link-btn" type="button">← Weiteres Bild hochladen</button>
+      </section>
+    </section>
+
+    <div class="mapart-notes" aria-label="Hinweise">
+      <div><span>FORMAT</span><strong>PNG · JPG · GIF · BMP</strong></div>
+      <div><span>MAX SIZE</span><strong>4 MB</strong></div>
+      <div><span>LINK VALIDITY</span><strong>12 HOURS</strong></div>
+    </div>
   </main>
 
+  <footer class="mapart-footer"><span>© <span id="year"></span> Padawan985</span><span>Built for Minecraft map art</span></footer>
+
   <script src="/mapart/app.js"></script>
+  <script src="/audio-gate.js"></script>
 </body>
 </html>
